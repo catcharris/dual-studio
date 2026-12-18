@@ -1,0 +1,17 @@
+{
+  "name": "lesson-studio-prototype",
+  "version": "0.1.0",
+  "description": "1:1 Remote Music & Art Lesson Web Studio Prototype (QR Dual-Cam + Raw Audio + Zero-Install Student Link)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  }
+}

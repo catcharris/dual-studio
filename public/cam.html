@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>2번 카메라 — Dual Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Phase 1: Waiting for Teacher Match-Code Approval -->
+  <main id="waitingScreen" class="student-shell" style="justify-content:center;">
+    <section class="card center-panel">
+      <span class="badge info" style="align-self:center;">📱 2번 카메라 페어링</span>
+      <h1 id="waitTitle" style="margin:0; font-size:20px;">강사 노트북에서 승인 대기 중</h1>
+      <div class="match-code-pill" id="myMatchCode">---</div>
+      <p id="waitDesc" style="margin:0; color:var(--muted); font-size:13.5px; line-height:1.55;">
+        강사 노트북 화면에 뜬 <strong>3자리 숫자</strong>와 같으면<br />
+        노트북에서 <strong>[승인]</strong>을 눌러주세요.<br />
+        마이크는 자동으로 완전히 꺼집니다.
+      </p>
+      <button type="button" id="retryBtn" class="btn-primary hidden">다시 시도</button>
+    </section>
+  </main>
+
+  <!-- Phase 2: Live Video-Only Camera Stream -->
+  <div id="liveScreen" class="cam-shell hidden">
+    <video id="camPreview" autoplay playsinline muted></video>
+
+    <div class="cam-overlay-top">
+      <span class="badge live" id="liveBadge">● LIVE · 2번 카메라</span>
+      <span class="badge warn">🔇 마이크 꺼짐 (자동 음소거)</span>
+    </div>
+
+    <div class="cam-dock">
+      <button type="button" id="switchLensBtn">🔄 전/후면</button>
+      <button type="button" id="rotateBtn">↕️ 180° 회전</button>
+      <button type="button" id="dimBtn">🌙 절전</button>
+      <button type="button" id="stopBtn" class="btn-danger">종료</button>
+    </div>
+  </div>
+
+  <!-- Single-Tap Wake Dim Overlay (prevent screen burn/battery drain while keeping iOS camera alive) -->
+  <div id="dimCurtain" class="dim-curtain hidden">
+    절전 중 · 화면을 한 번 탭하면 복귀합니다
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/webrtc-utils.js"></script>
+  <script src="/cam.js"></script>
+</body>
+</html>

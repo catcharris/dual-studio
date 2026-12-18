@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>레슨 입장 — Dual Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Phase 1: Zero-Install Knock-to-Enter -->
+  <main id="knockScreen" class="student-shell" style="justify-content:center;">
+    <section class="card center-panel">
+      <span class="badge info" style="align-self:center;">🎓 앱 설치 없음 · 바로 입장</span>
+      <h1 style="margin:0; font-size:21px;">1:1 레슨 스튜디오 입장</h1>
+      <p style="margin:0; color:var(--muted); font-size:13.5px; line-height:1.5;">
+        선생님께 보일 이름(별명)만 입력하고 입장 요청을 눌러주세요.<br />
+        선생님이 승인하면 얼굴과 손/작업면 화면이 함께 열립니다.
+      </p>
+      <input type="text" id="studentNameInput" class="input" placeholder="이름 또는 별명 (예: 민준)" maxlength="20" />
+      <button type="button" id="knockBtn" class="btn-primary">입장 요청하기</button>
+      <p id="knockStatus" style="margin:0; font-size:13px; color:var(--muted);"></p>
+    </section>
+  </main>
+
+  <!-- Phase 2: Dual-View Student Classroom -->
+  <div id="classScreen" class="student-shell hidden">
+    <!-- Zoom Emergency Fallback Banner (appears only if teacher sends it) -->
+    <div id="zoomBanner" class="card hidden" style="border-color:var(--amber); background:rgba(245,158,11,0.16); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+      <span style="font-size:13.5px;">🛡️ 선생님이 백업 Zoom 링크를 보냈습니다. 연결이 불편하면 바로 이동하세요.</span>
+      <a id="zoomBannerLink" href="#" target="_blank" rel="noopener noreferrer" style="color:#fff; background:#b45309; padding:8px 14px; border-radius:8px; text-decoration:none; font-weight:700; font-size:13px;">Zoom으로 바로 이동</a>
+    </div>
+
+    <section class="student-stage" id="studentStage" aria-label="선생님 듀얼 화면">
+      <!-- Primary View: Cam 2 (Hand/Keyboard/Desk) -->
+      <div class="video-tile" id="tileCam2">
+        <div class="tile-label" id="tileCam2Label">📱 선생님 손 / 건반 / 작업면</div>
+        <video id="remoteCam2Video" autoplay playsinline muted class="hidden"></video>
+        <div id="cam2WaitMsg" class="tile-placeholder">
+          선생님이 아이폰 2번 카메라를 연결하면<br />이곳에 손/건반/작업면이 크게 보입니다.
+        </div>
+      </div>
+
+      <!-- Secondary Column: Teacher Face + Self Preview -->
+      <div style="display:grid; grid-template-rows: 1.4fr 1fr; gap:10px;">
+        <div class="video-tile" id="tileFace">
+          <div class="tile-label">🧑‍🏫 선생님 얼굴</div>
+          <video id="remoteTeacherVideo" autoplay playsinline muted></video>
+          <!-- Muted audio sink prevents Chrome silent-WebAudio remote stream bug (ecc:architect) -->
+          <audio id="remoteTeacherAudioSink" autoplay playsinline muted></audio>
+        </div>
+
+        <div class="video-tile">
+          <div class="tile-label">🙋 내 화면</div>
+          <video id="studentLocalVideo" autoplay playsinline muted class="mirror"></video>
+        </div>
+      </div>
+    </section>
+
+    <!-- Incoming Teacher Message Toast -->
+    <div id="chatToast" class="chat-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Collapsible Student Lesson Chat Panel -->
+    <section id="studentChatPanel" class="student-chat-panel hidden" aria-label="실시간 레슨 채팅">
+      <div class="section-title" style="margin-bottom:8px;">
+        <span>💬 선생님과 실시간 채팅</span>
+        <button type="button" id="closeChatBtn" style="padding:4px 9px; font-size:12px;">닫기</button>
+      </div>
+      <div id="studentChatMessages" class="chat-messages" aria-live="polite">
+        <div class="chat-empty">선생님께 궁금한 점이나 소리 상태를 바로 보낼 수 있습니다.</div>
+      </div>
+      <form id="studentChatForm" class="row">
+        <input type="text" id="studentChatInput" class="input" placeholder="선생님께 메시지 입력..." maxlength="300" autocomplete="off" />
+        <button type="submit" class="btn-primary" style="flex:0 0 auto;">전송</button>
+      </form>
+    </section>
+
+    <!-- Bottom Controls + A/V Sync Delay Slider (ecc:architect) -->
+    <footer class="student-bar">
+      <div class="row" style="flex:0 1 auto; gap:8px;">
+        <button type="button" id="studentMicBtn">🎙️ 마이크 ON</button>
+        <button type="button" id="studentCamBtn">📷 카메라 ON</button>
+        <button type="button" id="toggleChatBtn" class="btn-primary">💬 채팅</button>
+        <button type="button" id="studentReconnectBtn">🔄 재연결</button>
+        <button type="button" id="layoutToggleBtn">◫ 나란히 보기</button>
+        <button type="button" id="flipHandBtn">↕️ 손캠 반전</button>
+        <button type="button" id="audioCheckBtn">🔊 이어폰 체크</button>
+      </div>
+
+      <div class="sync-control" title="노트북 오디오와 아이폰 손 영상의 미세한 시차를 보정합니다">
+        <span>⏱️ 오디오 싱크 보정:</span>
+        <input type="range" id="syncDelayRange" min="0" max="400" step="10" value="120" />
+        <strong id="syncDelayVal">+120ms</strong>
+        <span class="badge" id="studentStatsBadge">연결중</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/webrtc-utils.js"></script>
+  <script src="/student.js"></script>
+</body>
+</html>

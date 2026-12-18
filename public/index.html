@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dual Studio — 1:1 레슨 듀얼캠 웹 스튜디오 시제품</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="launcher-wrap">
+    <div class="launcher-header">
+      <span class="badge info">Prototype v0.1 · QR 듀얼캠 + 학생 무설치 링크</span>
+      <h1>아이폰으로 QR 한 번,<br />두 번째 카메라가 바로 연결됩니다</h1>
+      <p>
+        노트북으로 스튜디오를 열고 아이폰으로 QR을 찍으면 보조 카메라가 자동 음소거 상태로 붙습니다.<br />
+        음악 레슨과 드로잉·캘리그라피 수업 중 테스트할 모드를 선택해 바로 확인해 보세요.
+      </p>
+    </div>
+
+    <div class="mode-grid" role="radiogroup" aria-label="수업 모드 선택">
+      <button type="button" class="mode-card selected" id="modeMusic" data-mode="music" aria-checked="true" role="radio">
+        <h2>🎹 음악 레슨 모드</h2>
+        <p>
+          피아노·기타·보컬용.<br />
+          <strong>원음 오디오(EC/NS/AGC OFF)</strong> 기본 활성화 + 학생 화면 오디오 싱크 미세조정 슬라이더 제공.
+        </p>
+      </button>
+
+      <button type="button" class="mode-card" id="modeArt" data-mode="art" aria-checked="false" role="radio">
+        <h2>🎨 드로잉 · 캘리 모드</h2>
+        <p>
+          드로잉·수채화·캘리그라피·공예용.<br />
+          <strong>작업면(오버헤드) 선명도 우선</strong> + 아이폰 180° 상하반전 및 학생 나란히 보기 최적화.
+        </p>
+      </button>
+    </div>
+
+    <button type="button" class="btn-primary launch-cta" id="createBtn">
+      새 스튜디오 열기 (강사 노트북용)
+    </button>
+
+    <p id="statusMsg" style="text-align:center; color:var(--muted); font-size:13px; margin-top:14px;"></p>
+
+    <section class="card" style="margin-top:28px; font-size:13px; color:var(--muted); line-height:1.65;">
+      <strong style="color:var(--text);">직접 테스트 순서 (3단계)</strong><br />
+      1. 지금 이 노트북에서 <strong>[새 스튜디오 열기]</strong>를 눌러 얼굴 카메라를 켭니다.<br />
+      2. 우측에 뜬 <strong>QR 코드를 아이폰 카메라로 스캔</strong> → 3자리 숫자 확인 후 노트북에서 <strong>[승인]</strong>을 누르면 아이폰이 자동 음소거 손/건반 캠으로 연결됩니다.<br />
+      3. <strong>[학생 입장 링크 복사]</strong> 후 다른 탭이나 다른 기기에서 열면, 학생 화면에서 얼굴 + 손 캠 동시 보기와 싱크 슬라이더를 바로 테스트할 수 있습니다.
+    </section>
+  </main>
+
+  <script>
+    let selectedMode = 'music';
+    const cards = document.querySelectorAll('.mode-card');
+    cards.forEach((card) => {
+      card.addEventListener('click', () => {
+        selectedMode = card.dataset.mode;
+        cards.forEach((c) => {
+          const on = c === card;
+          c.classList.toggle('selected', on);
+          c.setAttribute('aria-checked', String(on));
+        });
+      });
+    });
+
+    document.getElementById('createBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('createBtn');
+      const status = document.getElementById('statusMsg');
+      btn.disabled = true;
+      status.textContent = '스튜디오 생성 중...';
+      try {
+        const resp = await fetch('/api/studios', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: selectedMode }),
+          credentials: 'same-origin'
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || '생성 실패');
+        window.location.href = '/studio';
+      } catch (e) {
+        status.textContent = e.message;
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
